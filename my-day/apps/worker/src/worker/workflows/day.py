@@ -112,28 +112,13 @@ async def read_gmail(
     return _gmail_messages(_decode_result(result))
 
 
-@workflows.activity(name="my-day-read-calendar")
-async def read_calendar(
-    start_time: str,
-    end_time: str,
-    time_zone: str,
-    client: ConnectorClient = Depends(google_calendar),
-) -> list[dict]:
-    result = await client.call_tool(
-        tool_name="list_events",
-        arguments={
-            "startTime": start_time,
-            "endTime": end_time,
-            "timeZone": time_zone,
-            "pageSize": 50,
-            "orderBy": "startTime",
-        },
-    )
-    data = _decode_result(result)
+def _calendar_events(data: Any, calendar: dict) -> list[dict]:
     events = data.get("events", []) if isinstance(data, dict) else []
     return [
         {
             "id": event["id"],
+            "calendar_id": calendar.get("id"),
+            "calendar": _text(calendar.get("summary") or "לוח שנה", 200),
             "title": _text(event.get("summary") or "ללא כותרת", 200),
             "details": _text(event.get("description") or event.get("location")),
             "start_time": (event.get("start") or {}).get("dateTime")
@@ -144,6 +129,37 @@ async def read_calendar(
         for event in events
         if event.get("id")
     ]
+
+
+@workflows.activity(name="my-day-read-calendar")
+async def read_calendar(
+    start_time: str,
+    end_time: str,
+    time_zone: str,
+    client: ConnectorClient = Depends(google_calendar),
+) -> list[dict]:
+    calendars_result = await client.call_tool(
+        tool_name="list_calendars",
+        arguments={"pageSize": 50},
+    )
+    calendars_data = _decode_result(calendars_result)
+    calendars = calendars_data.get("calendars", []) if isinstance(calendars_data, dict) else []
+    if not calendars:
+        calendars = [{"id": None, "summary": "primary"}]
+    events = []
+    for calendar in calendars:
+        arguments = {
+            "startTime": start_time,
+            "endTime": end_time,
+            "timeZone": time_zone,
+            "pageSize": 50,
+            "orderBy": "startTime",
+        }
+        if calendar.get("id"):
+            arguments["calendarId"] = calendar["id"]
+        result = await client.call_tool(tool_name="list_events", arguments=arguments)
+        events.extend(_calendar_events(_decode_result(result), calendar))
+    return events
 
 
 @workflows.activity(name="my-day-build-plan")
@@ -168,7 +184,7 @@ async def build_plan(
     known_email_ids = {email["id"] for email in emails}
     items = [
         DayItem(
-            id=f"calendar:{event['id']}",
+            id=f"calendar:{event.get('calendar_id') or 'primary'}:{event['id']}",
             kind="event",
             source="google_calendar",
             source_id=event["id"],

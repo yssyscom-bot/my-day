@@ -7,6 +7,24 @@ def test_decode_result_reads_mcp_content() -> None:
     assert day._decode_result(result) == {"events": []}
 
 
+def test_calendar_events_include_calendar_identity() -> None:
+    events = day._calendar_events(
+        {
+            "events": [
+                {
+                    "id": "event-1",
+                    "summary": "פגישה",
+                    "start": {"dateTime": "2026-12-28T10:00:00Z"},
+                    "end": {"dateTime": "2026-12-28T11:00:00Z"},
+                }
+            ]
+        },
+        {"id": "calendar-1", "summary": "עבודה"},
+    )
+    assert events[0]["calendar_id"] == "calendar-1"
+    assert events[0]["calendar"] == "עבודה"
+
+
 def test_gmail_messages_map_thread_messages() -> None:
     messages = day._gmail_messages(
         {
