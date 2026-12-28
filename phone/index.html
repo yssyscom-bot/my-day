@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>יום שלי</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">חינמי · עובד בטלפון · בלי חשבון</p>
+      <h1>יום שלי</h1>
+      <p>הוסף משימות ופגישות, או ייבא יומן מקובץ ICS.</p>
+    </header>
+
+    <section aria-labelledby="add-title">
+      <h2 id="add-title">הוספת פריט</h2>
+      <form id="item-form">
+        <label for="title">כותרת</label>
+        <input id="title" name="title" required maxlength="200">
+        <label for="details">פרטים</label>
+        <textarea id="details" name="details" maxlength="2000"></textarea>
+        <label for="start">מתי</label>
+        <input id="start" name="start" type="datetime-local">
+        <button type="submit">הוספה</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="import-title">
+      <h2 id="import-title">ייבוא יומן</h2>
+      <p>בחר קובץ ICS מ־Google Calendar או מכל יומן אחר.</p>
+      <input id="ics-file" type="file" accept=".ics,text/calendar">
+      <p id="import-status" role="status"></p>
+    </section>
+
+    <section aria-labelledby="items-title">
+      <h2 id="items-title">הפריטים שלי</h2>
+      <div id="items"></div>
+      <p id="empty">עוד אין פריטים.</p>
+    </section>
+  </main>
+</body>
+</html>
