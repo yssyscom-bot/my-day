@@ -1,0 +1,20 @@
+name: phone-pwa
+
+on:
+  pull_request:
+    paths:
+      - "phone/**"
+      - ".github/workflows/phone-pwa.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check phone/app.js
+      - run: node --check phone/sw.js
+      - run: node --test phone/tests/ics.test.js
+      - run: node -e "JSON.parse(require('fs').readFileSync('phone/manifest.webmanifest', 'utf8'))"
